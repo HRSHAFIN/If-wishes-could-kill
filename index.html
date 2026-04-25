@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Do Not Make A Wish</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        body {
+            background-color: #050000;
+            box-shadow: inset 0 0 150px rgba(0,0,0,0.99);
+        }
+
+        /* ----------------------------------
+           UPDATED: GIRIGO CYAN SPLASH SCREEN 
+           ---------------------------------- */
+        .splash-bg { 
+            /* Matches the dark teal/cyan gradient from the screenshot */
+            background: linear-gradient(180deg, #0f272c 0%, #040c0f 100%); 
+        }
+
+        .draw-logo path {
+            stroke-dasharray: 400;
+            stroke-dashoffset: 400;
+            animation: drawPath 2.5s ease-in-out forwards;
+        }
+
+        @keyframes drawPath { 
+            to { stroke-dashoffset: 0; } 
+        }
+
+        .splash-text-anim {
+            opacity: 0;
+            animation: textFadeIn 2s ease-in-out 1.5s forwards, textFlickerCyan 0.1s infinite 3.5s;
+        }
+
+        @keyframes textFadeIn { to { opacity: 1; letter-spacing: 0.5em; } }
+        
+        @keyframes textFlickerCyan {
+            0% { opacity: 1; }
+            50% { opacity: 0.6; text-shadow: 2px 0 #2dd4bf, -2px 0 #0f766e; }
+            100% { opacity: 1; }
+        }
+
+        /* ----------------------------------
+           HORROR UI STYLES (RED THEME)
+           ---------------------------------- */
+        .glass-panel {
+            background: rgba(10, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 0, 0, 0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.9);
+        }
+
+        .blood-glow { box-shadow: 0 0 0 rgba(153, 27, 27, 0); }
+        .blood-glow:hover {
+            box-shadow: 0 0 15px rgba(153, 27, 27, 0.8), 0 0 30px rgba(153, 27, 27, 0.6);
+            background-color: #7f1d1d; color: white; border-color: #7f1d1d;
+        }
+
+        .particle-overlay {
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.15;
+        }
+
+        .glitch-text { position: relative; color: white; }
+        .glitch-text::before, .glitch-text::after {
+            content: attr(data-text); position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: transparent;
+        }
+        .glitch-text::before {
+            left: 3px; text-shadow: -2px 0 #ff0000; clip: rect(24px, 550px, 90px, 0); animation: glitch-anim-2 2s infinite linear alternate-reverse;
+        }
+        .glitch-text::after {
+            left: -3px; text-shadow: -2px 0 #5f0000; clip: rect(85px, 550px, 140px, 0); animation: glitch-anim 1.5s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-anim { 0% { clip: rect(10px, 9999px, 31px, 0); } 20% { clip: rect(65px, 9999px, 91px, 0); } 40% { clip: rect(120px, 9999px, 14px, 0); } 60% { clip: rect(43px, 9999px, 55px, 0); } 80% { clip: rect(76px, 9999px, 88px, 0); } 100% { clip: rect(22px, 9999px, 44px, 0); } }
+        @keyframes glitch-anim-2 { 0% { clip: rect(89px, 9999px, 13px, 0); } 20% { clip: rect(21px, 9999px, 54px, 0); } 40% { clip: rect(65px, 9999px, 22px, 0); } 60% { clip: rect(14px, 9999px, 78px, 0); } 80% { clip: rect(55px, 9999px, 12px, 0); } 100% { clip: rect(33px, 9999px, 88px, 0); } }
+
+        .shake-screen { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both infinite; background-color: #5f0000 !important; }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-2px, 2px, 0); }
+            20%, 80% { transform: translate3d(3px, -2px, 0); }
+            30%, 50%, 70% { transform: translate3d(-5px, 5px, 0); }
+            40%, 60% { transform: translate3d(5px, -5px, 0); }
+        }
+
+        .fade-in { display: flex !important; animation: fadeIn 1s forwards; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        .delayed-fade-in { opacity: 0; animation: fadeIn 2s forwards 1.5s; }
+
+        ::-webkit-scrollbar { display: none; }
+    </style>
+</head>
+<body class="text-gray-300 min-h-screen overflow-hidden font-sans relative selection:bg-red-900 selection:text-white transition-colors duration-1000 flex flex-col justify-center items-center">
+
+    <div id="splash-screen" class="fixed inset-0 splash-bg z-[999] flex flex-col items-center justify-center transition-all duration-1000 pointer-events-none">
+        
+        <svg class="draw-logo w-48 sm:w-64 drop-shadow-[0_0_20px_rgba(45,212,191,0.6)]" viewBox="0 0 250 100" fill="none">
+            <g transform="skewX(-18) translate(30, 5)">
+                <path d="M 10 20 L 40 20 L 40 60" stroke="#4fd1c5" stroke-width="7" stroke-linecap="square" />
+                <path d="M 60 20 L 60 80" stroke="#4fd1c5" stroke-width="7" stroke-linecap="square" />
+                <path d="M 85 20 L 125 20 L 125 45 L 85 45 L 85 80 L 125 80" stroke="#4fd1c5" stroke-width="7" stroke-linecap="square" stroke-linejoin="miter" />
+                <path d="M 145 20 L 145 80" stroke="#4fd1c5" stroke-width="7" stroke-linecap="square" />
+                <path d="M 170 20 L 210 20 L 210 50" stroke="#4fd1c5" stroke-width="7" stroke-linecap="square" />
+                <path d="M 190 50 L 190 80" stroke="#4fd1c5" stroke-width="7" stroke-linecap="square" />
+                <path d="M 160 80 L 220 80" stroke="#4fd1c5" stroke-width="7" stroke-linecap="square" />
+            </g>
+        </svg>
+
+        <h2 class="splash-text-anim mt-8 text-[#4fd1c5] font-sans font-medium tracking-widest text-xs sm:text-sm uppercase">If Wishes Could Kill</h2>
+    </div>
+
+    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#1a0000] via-[#050000] to-black opacity-90 z-0"></div>
+    <div class="particle-overlay absolute inset-0 z-0 pointer-events-none"></div>
+
+    <div class="fixed bottom-0 w-full text-center text-[10px] sm:text-xs text-red-900/40 p-2 z-50 bg-black/80 border-t border-red-900/10">
+        ⚠️ LOL
+    </div>
+
+    <main id="main-container" class="relative z-10 flex flex-col items-center justify-center w-full p-4 sm:p-6 transition-all duration-700 opacity-0">
+        
+        <section id="page-landing" class="glass-panel w-full max-w-md p-10 rounded-sm text-center flex flex-col transition-all duration-500">
+            <h1 class="text-4xl sm:text-5xl font-extrabold mb-2 text-white tracking-widest uppercase glitch-text" data-text="THE PACT">THE PACT</h1>
+            <p class="text-red-700 text-sm mb-10 tracking-widest uppercase opacity-70">There is no turning back</p>
+            <button id="btn-start" class="w-full py-4 px-6 bg-transparent border border-red-900 text-red-600 font-bold uppercase tracking-widest transition-all duration-500 blood-glow">
+                I Offer My Soul
+            </button>
+        </section>
+
+        <section id="page-input" class="glass-panel w-full max-w-md p-8 rounded-sm hidden opacity-0 flex-col transition-opacity duration-500 shadow-[0_0_40px_rgba(153,27,27,0.1)]">
+            <h2 class="text-xl font-bold mb-6 text-red-600 border-b border-red-900/30 pb-3 tracking-widest uppercase text-center">Sign Your Name</h2>
+            <form id="wish-form" class="space-y-6 w-full">
+                <div>
+                    <label class="block text-xs uppercase tracking-widest text-red-900 mb-2">True Name</label>
+                    <input type="text" id="user-name" required autocomplete="off" class="w-full bg-black/80 border-b border-red-900/50 p-3 text-white focus:outline-none focus:border-red-600 transition-colors font-serif">
+                </div>
+                <div>
+                    <label class="block text-xs uppercase tracking-widest text-red-900 mb-2">Date of Origin</label>
+                    <input type="date" id="user-dob" required class="w-full bg-black/80 border-b border-red-900/50 p-3 text-white focus:outline-none focus:border-red-600 transition-colors [color-scheme:dark] font-serif">
+                </div>
+                <div>
+                    <label class="block text-xs uppercase tracking-widest text-red-900 mb-2">The Greed (Your Wish)</label>
+                    <textarea id="user-wish" required rows="2" class="w-full bg-black/80 border-b border-red-900/50 p-3 text-white focus:outline-none focus:border-red-600 transition-colors resize-none font-serif"></textarea>
+                </div>
+                <button type="submit" class="w-full mt-6 py-4 bg-red-900/20 border border-red-800 text-red-500 font-bold uppercase tracking-widest transition-all duration-500 hover:bg-red-800 hover:text-black">
+                    Bind It Forever
+                </button>
+            </form>
+        </section>
+
+        <section id="page-processing" class="w-full max-w-md text-center hidden flex-col items-center justify-center opacity-0 transition-opacity duration-500">
+            <h2 id="processing-text" class="text-xl text-red-600 font-serif tracking-widest glitch-text" data-text="Tearing the veil...">Tearing the veil...</h2>
+        </section>
+
+        <section id="page-granted" class="fixed inset-0 bg-black z-50 text-center hidden flex-col items-center justify-center opacity-0 transition-opacity duration-500">
+            <h1 class="text-5xl sm:text-7xl font-extrabold text-white tracking-[0.2em] uppercase glitch-text" data-text="WISH GRANTED">WISH GRANTED</h1>
+            <p class="text-red-700 mt-6 tracking-widest uppercase text-sm delayed-fade-in">The scales require balance.</p>
+        </section>
+
+        <section id="page-result" class="w-full max-w-md text-center hidden flex-col opacity-0 transition-opacity duration-1000 items-center">
+            <p class="text-red-900 text-sm tracking-widest uppercase mb-1">Your debt begins,</p>
+            <h2 id="display-name" class="text-2xl font-bold text-white mb-6 tracking-widest uppercase glitch-text" data-text=""></h2>
+            
+            <div class="relative w-64 h-64 sm:w-72 sm:h-72 flex items-center justify-center my-4">
+                <div id="ticks-container" class="absolute inset-0 w-full h-full z-20"></div>
+                <div id="pie-chart" class="absolute inset-5 sm:inset-6 rounded-full z-10 transition-all duration-1000 ease-linear"></div>
+                <div id="countdown" class="relative z-30 text-4xl sm:text-5xl font-extrabold text-white tracking-widest font-sans drop-shadow-[0_2px_5px_rgba(0,0,0,0.8)]">
+                    24:00:00
+                </div>
+            </div>
+
+            <p class="text-xs text-red-900/50 uppercase tracking-widest mt-8">There is no escape. Do not close your eyes.</p>
+        </section>
+
+        <div id="consequence-screen" class="fixed inset-0 bg-black z-[100] hidden flex-col items-center justify-center">
+            <h1 class="text-6xl sm:text-8xl text-red-600 font-extrabold uppercase tracking-tighter glitch-text" data-text="LOOK BEHIND YOU">LOOK BEHIND YOU</h1>
+            <p class="text-white mt-4 font-serif text-xl tracking-widest opacity-50">Your time is up.</p>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const splashScreen = document.getElementById('splash-screen');
+            const mainContainer = document.getElementById('main-container');
+
+            // --- SPLASH SCREEN LOGIC ---
+            setTimeout(() => {
+                splashScreen.style.opacity = '0';
+                splashScreen.style.transform = 'scale(1.05)'; // Gentle zoom
+                setTimeout(() => {
+                    splashScreen.style.display = 'none';
+                    mainContainer.style.opacity = '1';
+                }, 1000);
+            }, 4500);
+
+            // --- CORE UI ELEMENTS ---
+            const pageLanding = document.getElementById('page-landing');
+            const pageInput = document.getElementById('page-input');
+            const pageProcessing = document.getElementById('page-processing');
+            const pageGranted = document.getElementById('page-granted');
+            const pageResult = document.getElementById('page-result');
+            const consequenceScreen = document.getElementById('consequence-screen');
+            
+            const btnStart = document.getElementById('btn-start');
+            const wishForm = document.getElementById('wish-form');
+            const processingText = document.getElementById('processing-text');
+            const displayName = document.getElementById('display-name');
+            const countdownEl = document.getElementById('countdown');
+            const pieChart = document.getElementById('pie-chart');
+            const ticksContainer = document.getElementById('ticks-container');
+
+            let countdownInterval;
+
+            // --- GENERATE 24 OUTER TICKS ---
+            const totalTicks = 24; 
+            const ticksArray = [];
+            for (let i = 0; i < totalTicks; i++) {
+                const angle = i * (360 / totalTicks);
+                const wrapper = document.createElement('div');
+                wrapper.className = 'absolute inset-0 w-full h-full';
+                wrapper.style.transform = `rotate(${angle}deg)`;
+                
+                const tick = document.createElement('div');
+                tick.className = 'absolute left-1/2 top-0 w-2 h-2 sm:w-2.5 sm:h-2.5 -translate-x-1/2 rounded-sm transition-colors duration-300';
+                
+                wrapper.appendChild(tick);
+                ticksContainer.appendChild(wrapper);
+                ticksArray.push({ element: tick, angle: angle });
+            }
+
+            // --- LOCAL STORAGE TRAP ---
+            const activePact = localStorage.getItem('cursedWishDataV2');
+            if (activePact) {
+                const data = JSON.parse(activePact);
+                showResultPage(data);
+            }
+
+            btnStart.addEventListener('click', () => switchPage(pageLanding, pageInput));
+
+            wishForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('user-name').value;
+                const dob = document.getElementById('user-dob').value;
+                const wish = document.getElementById('user-wish').value;
+
+                const durationMS = 24 * 60 * 60 * 1000; 
+                const deadline = new Date().getTime() + durationMS;
+
+                const pactData = { name, dob, wish, deadline, totalDuration: durationMS };
+                localStorage.setItem('cursedWishDataV2', JSON.stringify(pactData));
+
+                simulateProcessing(pactData);
+            });
+
+            function switchPage(hidePage, showPage) {
+                hidePage.classList.remove('fade-in');
+                hidePage.classList.add('hidden');
+                showPage.classList.remove('hidden');
+                void showPage.offsetWidth; 
+                showPage.classList.add('fade-in');
+            }
+
+            function simulateProcessing(data) {
+                switchPage(pageInput, pageProcessing);
+                const messages = [ "Tearing the veil...", "Extracting your signature...", "Weighing your greed...", "The contract is sealed." ];
+                let msgIndex = 0;
+                const msgInterval = setInterval(() => {
+                    msgIndex++;
+                    if (msgIndex < messages.length) {
+                        processingText.innerText = messages[msgIndex];
+                        processingText.setAttribute('data-text', messages[msgIndex]);
+                    } else {
+                        clearInterval(msgInterval);
+                        setTimeout(() => showGrantedScreen(data), 1000);
+                    }
+                }, 1800);
+            }
+
+            function showGrantedScreen(data) {
+                pageProcessing.classList.remove('fade-in');
+                pageProcessing.classList.add('hidden');
+                
+                pageGranted.classList.remove('hidden');
+                void pageGranted.offsetWidth;
+                pageGranted.classList.add('fade-in');
+
+                setTimeout(() => {
+                    pageGranted.classList.remove('fade-in');
+                    pageGranted.classList.add('hidden');
+                    showResultPage(data);
+                }, 4000);
+            }
+
+            function showResultPage(data) {
+                pageLanding.classList.add('hidden');
+                pageInput.classList.add('hidden');
+                pageProcessing.classList.add('hidden');
+                pageGranted.classList.add('hidden');
+                
+                displayName.innerText = data.name || "Mortal";
+                displayName.setAttribute('data-text', data.name || "Mortal");
+                
+                pageResult.classList.remove('hidden');
+                void pageResult.offsetWidth;
+                pageResult.classList.add('fade-in');
+
+                startCountdown(data.deadline, data.totalDuration);
+            }
+
+            function startCountdown(deadline, totalDuration) {
+                clearInterval(countdownInterval);
+                
+                function updateTimer() {
+                    const now = new Date().getTime();
+                    const distance = deadline - now;
+
+                    if (distance <= 0) {
+                        clearInterval(countdownInterval);
+                        countdownEl.innerText = "00:00:00";
+                        pieChart.style.background = 'transparent';
+                        triggerConsequence();
+                        return;
+                    }
+
+                    const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+                    countdownEl.innerText = String(hours).padStart(2, '0') + ":" + String(minutes).padStart(2, '0') + ":" + String(seconds).padStart(2, '0');
+
+                    const fraction = distance / totalDuration; 
+                    const angle = fraction * 360; 
+
+                    pieChart.style.background = `conic-gradient(#dc2626 0deg, #dc2626 ${angle}deg, transparent ${angle}deg)`;
+
+                    ticksArray.forEach(tickObj => {
+                        if (tickObj.angle < angle) {
+                            tickObj.element.className = 'absolute left-1/2 top-0 w-2 h-2 sm:w-2.5 sm:h-2.5 -translate-x-1/2 rounded-sm transition-colors duration-300 bg-[#dc2626] shadow-[0_0_8px_rgba(220,38,38,0.8)]';
+                        } else {
+                            tickObj.element.className = 'absolute left-1/2 top-0 w-2 h-2 sm:w-2.5 sm:h-2.5 -translate-x-1/2 rounded-sm transition-colors duration-300 bg-white shadow-[0_0_8px_rgba(255,255,255,0.8)]';
+                        }
+                    });
+                }
+                
+                updateTimer();
+                countdownInterval = setInterval(updateTimer, 1000);
+            }
+
+            function triggerConsequence() {
+                document.body.classList.add('shake-screen');
+                document.getElementById('main-container').classList.add('hidden');
+                consequenceScreen.classList.remove('hidden');
+                consequenceScreen.classList.add('fade-in');
+            }
+        });
+    </script>
+</body>
+</html>
